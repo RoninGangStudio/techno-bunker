@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Techno Bunker</title>
+<meta name="claude:search" content="Three real-time generative works: Reliquary, Airlock and Watcher. Audio-reactive 3D scenes of a futuristic techno bunker in WebGL2, with HDRI lighting, PBR materials, reflections, fog and 1080 MP4 export. Shader viewer, VJ visuals, generative art.">
+<meta name="description" content="Three real-time audio-reactive works by Ronin Gang Studio. Graphics, light and sound made with code.">
+<meta property="og:title" content="Techno Bunker"><meta property="og:description" content="Three machines. One bunker. Every pixel is code."><meta property="og:type" content="website"><meta property="og:url" content="https://roningangstudio.github.io/techno-bunker/"><meta property="og:image" content="https://roningangstudio.github.io/techno-bunker/preview/reliquary.jpg"><meta name="twitter:card" content="summary_large_image">
+<style>
+@@FONTS@@
+:root{color-scheme:dark;--ink:#ecebe6;--dim:#a5a6a3;--bg:#070809;--line:#ffffff2b;--hot:#ff3b1f}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:400 14px/1.5 "Chivo Mono",ui-monospace,monospace}
+button,select,.f{font:inherit;color:inherit;background:none;border:0;min-height:44px;cursor:pointer;text-align:left}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#gl{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;touch-action:none;cursor:grab}#gl:active{cursor:grabbing}
+.ui{transition:opacity .4s}.clean .ui,.exp #hud{opacity:0;pointer-events:none;visibility:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="gl" aria-label="Real-time generative work"></canvas>
+<style>
+#hud{position:fixed;inset:auto 0 0;padding:120px clamp(16px,3vw,44px) clamp(12px,2.4vw,30px);background:linear-gradient(#0000,#000b);pointer-events:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 40px;align-items:end}
+#hud>*{pointer-events:auto}
+h1{font:900 clamp(56px,11vw,168px)/.78 "Big Shoulders Stencil Display",Impact,sans-serif;margin:0;text-transform:uppercase;letter-spacing:-.012em;pointer-events:none!important;text-shadow:0 0 40px #0008}
+#text{margin:0;max-width:44ch;color:#d2d2cd;text-shadow:0 1px 8px #000;grid-column:1}
+#works{display:flex;flex-direction:column;grid-column:2;grid-row:1}
+#works button{font:800 26px/1 "Big Shoulders Stencil Display",Impact,sans-serif;text-transform:uppercase;color:#ffffff8c;text-align:right;padding:0;text-shadow:0 0 12px #000}
+#works button:hover{color:var(--ink)}#works [aria-pressed=true]{color:var(--hot)}
+#ctl{display:flex;flex-wrap:wrap;gap:0 22px;justify-content:flex-end;grid-column:2}
+#ctl button,.lk{padding:0;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:6px;text-shadow:0 0 8px #000}#ctl button:hover,.lk:hover{text-decoration-color:var(--ink)}
+#mark{position:fixed;top:clamp(12px,2.4vw,28px);left:clamp(16px,3vw,44px);font:800 20px/1 "Big Shoulders Stencil Display",Impact,sans-serif;text-transform:uppercase;pointer-events:none;text-shadow:0 0 10px #000}
+#load{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);width:min(420px,84vw);text-align:center;pointer-events:none}
+#load i{display:block;height:2px;background:var(--line);margin-top:14px}#bar{display:block;height:100%;background:var(--hot);transition:width .6s}#load.err i{display:none}
+@media(max-width:760px){#hud{grid-template-columns:minmax(0,1fr)}#works,#ctl{grid-column:1;grid-row:auto}#works{flex-direction:row;gap:22px;order:3}#works button{font-size:22px;text-align:left}#ctl{justify-content:flex-start;order:4}}
+</style>
+<div id="mark" class="ui">Ronin Gang Studio</div>
+<div id="hud" class="ui">
+ <h1 id="name">Reliquary</h1><nav id="works" aria-label="Works"></nav><p id="text"></p>
+ <div id="ctl"><button id="snd">Sound on</button><button id="pause">Pause</button><button id="hide">Hide</button><button id="open" aria-expanded="false" aria-controls="panel">Studio</button></div>
+</div>
+<div id="load" role="status"><span id="msg"></span><i><b id="bar" style="width:0"></b></i></div>
+<style>
+#panel{position:fixed;inset:0 0 0 auto;width:min(380px,100vw);background:#0b0c0df2;padding:18px 24px 32px;overflow-y:auto}
+#panel h2{font:800 30px/1 "Big Shoulders Stencil Display",Impact,sans-serif;text-transform:uppercase;margin:26px 0 6px}#panel h2:first-of-type{margin-top:0}
+.r{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:44px;border-bottom:1px solid #ffffff14}
+.r select{font-size:16px;background:#17191a;padding:0 10px;max-width:66%}.r input[type=range]{width:56%;accent-color:var(--hot);height:44px}
+#fx label{display:flex;align-items:center;gap:12px;min-height:44px;border-bottom:1px solid #ffffff14;cursor:pointer}#fx input{width:18px;height:18px;accent-color:var(--hot)}
+.f{display:inline-flex;align-items:center;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:6px}.f input{position:absolute;opacity:0;width:1px;height:1px}.f:focus-within{outline:2px solid var(--ink)}
+.s{color:var(--dim);overflow-wrap:anywhere;margin:0}#go,#save{background:var(--ink);color:#0a0a0a;padding:0 18px;margin:14px 10px 0 0}#save{background:var(--hot)}
+#close{float:right}#xb{height:2px;background:var(--line);margin:14px 0 8px}#xbar{height:100%;width:0;background:var(--hot)}
+</style>
+<aside id="panel" class="ui" hidden aria-label="Studio">
+ <button id="close" class="lk">Close</button>
+ <h2>Export</h2>
+ <div class="r"><label for="fmt">Format</label><select id="fmt"><option value="h">16:9 · 1920×1080</option><option value="v">9:16 · 1080×1920</option><option value="s">1:1 · 1080×1080</option></select></div>
+ <div class="r"><label for="secs">Length</label><select id="secs"><option value="8">8 s</option><option value="15" selected>15 s</option><option value="30">30 s</option><option value="58">58 s</option></select></div>
+ <div class="r"><label for="rate">Frames/s</label><select id="rate"><option>30</option><option>60</option></select></div>
+ <div class="r"><label for="sub">Passes per frame</label><select id="sub"><option value="2">2 · fast</option><option value="4" selected>4 · high</option><option value="8">8 · maximum</option></select></div>
+ <button id="go">Export MP4</button><button id="img" class="lk">Save image</button><button id="save" hidden>Save file</button>
+ <div id="xb"><div id="xbar"></div></div><p id="xmsg" class="s" role="status">Rendered frame by frame at maximum quality. Keep this tab visible.</p>
+ <h2>Audio</h2><p id="track" class="s">Original track for each work</p>
+ <label class="f">Use my track<input type="file" id="file" accept="audio/*"></label> <button id="own" class="lk" hidden>Back to the original</button>
+ <h2>Image</h2>
+ <div class="r"><label for="exp">Exposure</label><input type="range" id="exp" min="-1.5" max="1.5" step=".05" value="0"></div>
+ <p class="s" id="fps"></p>
+ <div id="fx"></div>
+ <h2>HDRI</h2><p id="hdrn" class="s">Built-in studio for each work</p>
+ <label class="f">Load an .hdr<input type="file" id="hdr" accept=".hdr"></label> <button id="hdrx" class="lk" hidden>Remove</button>
+ <h2>Keys</h2><p class="s">1, 2, 3 switch works. M sound, space pause, H hide everything, F full screen. Drag to move the camera.</p>
+ <button id="full" class="lk">Full screen</button>
+</aside>
+<script>
+@@MUXER@@
+</script>
+<script>
+@@SHADERS@@
+</script>
+<script>
+@@ENGINE@@
+</script>
+<script>
+@@AUDIO@@
+</script>
+<script>
+@@APP@@
+</script>
+</body></html>
